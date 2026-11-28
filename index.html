@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Palak Sharma | Product Inventory Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= TOP BAR: name highlighted at the top ================= -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-name">Palak Sharma</span>
+        <span class="brand-sub">Product Inventory Dashboard</span>
+      </div>
+      <span class="badge" id="storageBadge">Checking server...</span>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="container">
+      <h1>Inventory Overview</h1>
+      <p>Add, edit, search and remove products. Every action calls the REST API.</p>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <!-- ================= STATISTICS ================= -->
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">Total Products</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Total Units in Stock</div>
+        <div class="stat-value" id="statUnits">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Inventory Value</div>
+        <div class="stat-value" id="statValue">₹0</div>
+      </div>
+      <div class="stat warn">
+        <div class="stat-label">Low Stock (5 or less)</div>
+        <div class="stat-value" id="statLow">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Categories</div>
+        <div class="stat-value" id="statCategories">0</div>
+      </div>
+    </section>
+
+    <div class="layout">
+
+      <!-- ================= ADD / EDIT FORM ================= -->
+      <section class="card">
+        <h2 class="card-title" id="formTitle">Add New Product</h2>
+
+        <form id="productForm" novalidate>
+          <div class="form-group">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" placeholder="e.g. Wireless Mouse" required />
+          </div>
+          <div class="form-group">
+            <label for="sku">SKU</label>
+            <input type="text" id="sku" placeholder="e.g. WM-1001" required />
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <input type="text" id="category" placeholder="e.g. Electronics" required />
+          </div>
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" min="0" step="1" placeholder="e.g. 25" required />
+          </div>
+          <div class="form-group">
+            <label for="unitPrice">Unit Price (₹)</label>
+            <input type="number" id="unitPrice" min="0" step="0.01" placeholder="e.g. 799.50" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Add Product</button>
+          <button type="button" class="btn btn-ghost btn-block" id="cancelBtn" hidden>Cancel Edit</button>
+        </form>
+      </section>
+
+      <!-- ================= PRODUCT TABLE ================= -->
+      <section class="card">
+        <div class="card-title">
+          <span>Product List</span>
+          <input type="search" id="searchInput" class="search" placeholder="Search by name, SKU or category" />
+        </div>
+        <p class="count" id="searchCount"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>SKU</th>
+                <th>Category</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total Value</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody">
+              <tr><td colspan="7" class="empty">Loading products...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container">
+      <p class="dev">Developed by <span class="gold">Palak Sharma</span></p>
+      <p>Product Inventory REST API · Express.js · Mongoose · JSON fallback</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+{
+  "info": {
+    "_postman_id": "7f3c2a10-5b1e-4c3a-9d2f-inventory0001",
+    "name": "Product Inventory API",
+    "description": "Postman collection for the Product Inventory REST API. Run the requests from top to bottom. Base URL: http://localhost:5000. Expected responses are described in each request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "productId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Get all products (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response contains data array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] },
+        "description": "Expected: 200 OK with { success: true, count, data: [ ...products ] }."
+      }
+    },
+    {
+      "name": "2. Create product - valid (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "var json = pm.response.json();",
+              "pm.collectionVariables.set('productId', json.data._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Wireless Mouse\",\"sku\":\"WM-1001\",\"category\":\"Electronics\",\"quantity\":25,\"unitPrice\":799.5}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] },
+        "description": "Expected: 201 Created with the new product. Its _id is saved to the productId variable. If you run the collection again and get 400 (SKU already exists), delete the old WM-1001 product using request 11 or change the SKU."
+      }
+    },
+    {
+      "name": "3. Get product by ID - valid (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] },
+        "description": "Expected: 200 OK with { success: true, data: { ...product } }."
+      }
+    },
+    {
+      "name": "4. Update product - valid (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Name was updated', function () { pm.expect(pm.response.json().data.name).to.eql('Wireless Mouse Pro'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Wireless Mouse Pro\",\"sku\":\"WM-1001\",\"category\":\"Electronics\",\"quantity\":30,\"unitPrice\":899}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] },
+        "description": "Expected: 200 OK with the updated product. All five fields are required for PUT."
+      }
+    },
+    {
+      "name": "5. Create product - missing fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Errors list is returned', function () { pm.expect(pm.response.json().errors).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] },
+        "description": "Expected: 400 Bad Request with a list of errors for name, SKU, category, quantity and unit price."
+      }
+    },
+    {
+      "name": "6. Create product - negative quantity (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Message mentions negative quantity', function () { pm.expect(JSON.stringify(pm.response.json())).to.include('Quantity cannot be negative'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Keyboard\",\"sku\":\"KB-2001\",\"category\":\"Electronics\",\"quantity\":-5,\"unitPrice\":499}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] },
+        "description": "Expected: 400 Bad Request with 'Quantity cannot be negative'."
+      }
+    },
+    {
+      "name": "7. Create product - invalid price (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Keyboard\",\"sku\":\"KB-2002\",\"category\":\"Electronics\",\"quantity\":5,\"unitPrice\":\"abc\"}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] },
+        "description": "Expected: 400 Bad Request with 'Unit price is required and must be a valid number'."
+      }
+    },
+    {
+      "name": "8. Create product - duplicate SKU (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Duplicate SKU message', function () { pm.expect(pm.response.json().message).to.include('already exists'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Duplicate Mouse\",\"sku\":\"WM-1001\",\"category\":\"Electronics\",\"quantity\":10,\"unitPrice\":500}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api", "products"] },
+        "description": "Expected: 400 Bad Request with 'SKU \"WM-1001\" already exists'. Run request 2 first."
+      }
+    },
+    {
+      "name": "9. Get product - invalid ID format (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/products/12345", "host": ["{{baseUrl}}"], "path": ["api", "products", "12345"] },
+        "description": "Expected: 400 Bad Request with 'Invalid product ID format'."
+      }
+    },
+    {
+      "name": "10. Get product - not found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/products/000000000000000000000000", "host": ["{{baseUrl}}"], "path": ["api", "products", "000000000000000000000000"] },
+        "description": "Expected: 404 Not Found with 'Product not found'."
+      }
+    },
+    {
+      "name": "11. Delete product - not found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/products/000000000000000000000000", "host": ["{{baseUrl}}"], "path": ["api", "products", "000000000000000000000000"] },
+        "description": "Expected: 404 Not Found with 'Product not found'."
+      }
+    },
+    {
+      "name": "12. Update product - negative quantity (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Wireless Mouse Pro\",\"sku\":\"WM-1001\",\"category\":\"Electronics\",\"quantity\":-1,\"unitPrice\":899}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] },
+        "description": "Expected: 400 Bad Request with 'Quantity cannot be negative'."
+      }
+    },
+    {
+      "name": "13. Update product - not found (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Ghost Product\",\"sku\":\"GH-9999\",\"category\":\"Misc\",\"quantity\":1,\"unitPrice\":10}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/products/000000000000000000000000", "host": ["{{baseUrl}}"], "path": ["api", "products", "000000000000000000000000"] },
+        "description": "Expected: 404 Not Found with 'Product not found'."
+      }
+    },
+    {
+      "name": "14. Delete product - valid (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Success message returned', function () { pm.expect(pm.response.json().message).to.include('deleted'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["api", "products", "{{productId}}"] },
+        "description": "Expected: 200 OK with 'Product deleted successfully'. Run this last."
+      }
+    }
+  ]
+}
